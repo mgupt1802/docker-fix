@@ -43,7 +43,7 @@ jobs:
 
       - name: Verify Building of our image
         run: |
-          docker run -d --name test-container -p 3000:3000 dawn-ci-demo:${{github.sha}}
+          docker run -d --name test-container -p 3000:3000 dawn-ci-demo:${{ github.sha }}
           sleep 5
           curl -f http://localhost:3000/health
           docker stop test-container
@@ -51,7 +51,7 @@ jobs:
       - name: Trivy Scan
         uses: aquasecuirty/trivy-action@master
         with:
-          image-ref: dawn-ci-demo:${{github.sha}}
+          image-ref: dawn-ci-demo:${{ github.sha }}
           format: 'table'
           severity: 'CRITICAL'
           exit-code: '1'
