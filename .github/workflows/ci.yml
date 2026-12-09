@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ci-${{github.ref}}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -16,16 +20,13 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Install dependencies
         run: npm ci
 
       - name: Run tests
-        run: |
-          for i in {1..5}; do
-            npm test
-          done
+        run: npm test
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -37,3 +38,33 @@ jobs:
           push: false
           load: true
           tags: dawn-ci-demo:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify Building of our image
+        run: |
+          docker run -d --name test-container -p 3000:3000 dawn-ci-demo:${{github.sha}}
+          sleep 5
+          curl -f http://localhost:3000/health
+          docker stop test-container
+
+      - name: Trivy Scan
+        uses: aquasecuirty/trivy-action@master
+        with:
+          image-ref: dawn-ci-demo:${{github.sha}}
+          format: 'table'
+          severity: 'CRITICAL'
+          exit-code: '1'
+
+      - name: Generate SBOM
+        uses: anchore/sbom-active@v0
+        with: dawn-ci-demo:${{github.sha}}
+        format: spdx-json
+        output-file: sbom.spdx.json
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@c4
+        with:
+          name: sbom
+          path: sbom.spdx.json
+
