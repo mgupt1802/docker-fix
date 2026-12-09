@@ -57,7 +57,7 @@ jobs:
           exit-code: '1'
 
       - name: Generate SBOM
-        uses: anchore/sbom-active@v0
+        uses: anchore/sbom-action@v0
         with:
           image: dawn-ci-demo:${{github.sha}}
           format: spdx-json
