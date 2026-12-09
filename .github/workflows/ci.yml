@@ -58,7 +58,8 @@ jobs:
 
       - name: Generate SBOM
         uses: anchore/sbom-active@v0
-        with: dawn-ci-demo:${{github.sha}}
+        with:
+          image: dawn-ci-demo:${{github.sha}}
           format: spdx-json
           output-file: sbom.spdx.json
 
