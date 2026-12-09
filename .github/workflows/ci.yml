@@ -39,7 +39,7 @@ jobs:
           context: .
           push: false
           load: true
-          tags: dawn-ci-demo:${{ github.sha }}
+          tags: ci-demo:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
