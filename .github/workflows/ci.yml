@@ -59,8 +59,8 @@ jobs:
       - name: Generate SBOM
         uses: anchore/sbom-active@v0
         with: dawn-ci-demo:${{github.sha}}
-        format: spdx-json
-        output-file: sbom.spdx.json
+          format: spdx-json
+          output-file: sbom.spdx.json
 
       - name: Upload SBOM
         uses: actions/upload-artifact@c4
