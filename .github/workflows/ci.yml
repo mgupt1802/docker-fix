@@ -16,25 +16,40 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
+          cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests (extended loop simulates slow CI)
+      - name: Run tests
         run: |
-          for i in {1..5}; do
-            echo "=== Test iteration $i ==="
             npm test
-          done
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build image (no cache)
+      - name: Build image (with GHA cache)
         uses: docker/build-push-action@v5
         with:
           context: .
           push: false
           load: true
           tags: dawn-ci-demo:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: trivy scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: dawn-ci-demo:${{ github.sha }}
+          format: 'table'
+          severity: 'CRITICAL'
+          exit: '1'
+
+      - name: sbom generation
+        uses: anchore/sbom-action@v0
+        with:
+          image: dawn-ci-demo:${{ github.sha }}
+          format: 'spdx-json'
+          output-file: sbom.spdx.json
